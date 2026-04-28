@@ -1,0 +1,90 @@
+from __future__ import annotations
+
+import os
+from typing import Any, TypeVar
+
+import matplotlib.pyplot
+from matplotlib.figure import Figure
+
+from scienceplot.core import config, plot
+
+P = TypeVar('P', bound=plot.Plot)
+
+
+class Canvas:
+    _fig: Figure
+    _rows: list[Row]
+
+    def __init__(self):
+        self._rows = []
+
+    def add_row(self, specs: list[dict[str, Any]]):
+        self._rows.append(Row(specs))
+
+    def plot(self, row: int, col: int, asType: type[P]) -> P:
+        return self._rows[row].plot(col, asType)
+
+    def generate(self):
+        if len(self._rows) == 0:
+            raise ValueError(f'Expected at least one row before canvas generation.')
+
+        _config = config.get_current()
+
+        figWidth = _config['textWidth']
+        figHeight = (
+            2*_config['margin']['vertical']
+            + sum(row.height() for row in self._rows)
+            + _config['spacing']['vertical'] * (len(self._rows) - 1)
+        )
+
+        for i, row in enumerate(self._rows):
+            if row.width() > figWidth:
+                raise ValueError(f'Row {i} width {row.width():.3f} exceeds available width ({figWidth:.3f})')
+
+        self._fig = Figure(figsize=(figWidth, figHeight))
+
+        for row in reversed(self._rows):
+            _marginWidth = figWidth - row.width()
+            _marginHeight = _config['margin']['vertical']
+
+            _x = _marginWidth
+            _y = _marginHeight
+            for plot in row.plots():
+                plot.generate_axes(self._fig, _x, _y)
+                _x += plot.width() + _config['spacing']['horizontal']
+
+            _y += row.height() + _config['spacing']['vertical']
+
+    def close(self):
+        matplotlib.pyplot.close(self._fig)
+
+    def save(self, filename: str, dpi: int = 300, close: bool = True):
+        os.makedirs(filename.rsplit('/', 1)[0], exist_ok=True)
+        self._fig.savefig(f'{filename}.{os.getenv("SCPL_SAVE_FORMAT", "pdf")}', dpi=dpi)
+
+        if close:
+            self.close()
+
+
+class Row:
+    _plots: list[plot.Plot]
+
+    def __init__(self, specs: list[dict[str, Any]]):
+        self._plots = [plot.get(spec) for spec in specs]
+
+    def plot(self, col: int, asType: type[P]) -> P:
+        _plot = self._plots[col]
+        assert isinstance(_plot, asType)
+        return _plot
+
+    def plots(self) -> list[plot.Plot]:
+        return self._plots
+
+    def width(self) -> float:
+        return (
+            sum(p.width() for p in self._plots)
+            + config.get_current()['horizontalSpacing'] * (len(self._plots) - 1)
+        )
+
+    def height(self) -> float:
+        return max(p.height() for p in self._plots)
