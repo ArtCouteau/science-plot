@@ -63,7 +63,7 @@ class Canvas:
                     fontsize=_config['font']['size']['tick'],
                     verticalalignment='top',
                     horizontalalignment='left',
-                    bbox=dict(facecolor='white', edgecolor='none', pad=1.5, alpha=0.85),
+                    bbox=dict(facecolor='white', edgecolor='none', pad=0.5, alpha=0.85),
                 )
                 _x += plot.width() + _config['spacing']['horizontal']
 
