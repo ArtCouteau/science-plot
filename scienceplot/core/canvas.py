@@ -28,7 +28,7 @@ class Canvas:
         if len(self._rows) == 0:
             raise ValueError(f'Expected at least one row before canvas generation.')
 
-        _config = config.get_current()
+        _config = config.get()
 
         figWidth = _config['textWidth']
         figHeight = (
@@ -43,17 +43,40 @@ class Canvas:
 
         self._fig = Figure(figsize=(figWidth, figHeight))
 
+        subplotLabels = {
+            id(p): chr(ord('a') + i)
+            for i, p in enumerate([p for row in self._rows for p in row.plots()])
+        }
+
         for row in reversed(self._rows):
             _marginWidth = figWidth - row.width()
             _marginHeight = _config['margin']['vertical']
 
-            _x = _marginWidth
+            _x = _marginWidth / 2
             _y = _marginHeight
             for plot in row.plots():
                 plot.generate_axes(self._fig, _x, _y)
+                label = subplotLabels[id(plot)]
+                plot.ax.text(
+                    0.03, 0.96, f'$({label})$',
+                    transform=plot.ax.transAxes,
+                    fontsize=_config['font']['size']['tick'],
+                    verticalalignment='top',
+                    horizontalalignment='left',
+                    bbox=dict(facecolor='white', edgecolor='none', pad=0.5, alpha=0.85),
+                )
                 _x += plot.width() + _config['spacing']['horizontal']
 
             _y += row.height() + _config['spacing']['vertical']
+
+    def width_details(self) -> str:
+        _config = config.get()
+        parts: list[str] = []
+        for i, row in enumerate(self._rows):
+            margin = (_config['textWidth'] - row.width()) / 2
+            body = '\n'.join('  ' + line for line in row.width_details().splitlines())
+            parts.append(f'row {i + 1}:\n  margin: {margin:.2f}\n{body}\n  margin: {margin:.2f}')
+        return '\n\n'.join(parts)
 
     def close(self):
         matplotlib.pyplot.close(self._fig)
@@ -83,8 +106,12 @@ class Row:
     def width(self) -> float:
         return (
             sum(p.width() for p in self._plots)
-            + config.get_current()['horizontalSpacing'] * (len(self._plots) - 1)
+            + config.get()['spacing']['horizontal'] * (len(self._plots) - 1)
         )
+
+    def width_details(self) -> str:
+        spacing = config.get()['spacing']['horizontal']
+        return f'spacing: {spacing:.2f}\n'.join(p.width_details() for p in self._plots)
 
     def height(self) -> float:
         return max(p.height() for p in self._plots)

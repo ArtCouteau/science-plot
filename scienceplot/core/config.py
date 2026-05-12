@@ -9,7 +9,7 @@ _STATE: dict[str, dict[str, Any]] = {'config': {}}
 
 _CONFIGURATIONS: dict[str, dict[str, Any]] = {
     'JFM': {
-        'textwidth': 5.34,
+        'textWidth': 5.34,
         'font': {
             'family': 'serif',
             'serif': 'Times New Roman',
@@ -20,7 +20,7 @@ _CONFIGURATIONS: dict[str, dict[str, Any]] = {
         'margin': {'vertical': 0.05},
         'elements': {
             'leftInfo':  0.55,
-            'botInfo':   0.50,
+            'botInfo':   0.40,
             'topInfo':   0.20,
             'cbarGap':   0.05,
             'cbarWidth': 0.05,
@@ -31,8 +31,11 @@ _CONFIGURATIONS: dict[str, dict[str, Any]] = {
 }
 
 
-def get_current() -> dict[str, Any]:
-    return _STATE['config']
+def get() -> dict[str, Any]:
+    if not _STATE['config']:
+        raise RuntimeError('No config loaded; call set_config() first.')
+    else:
+        return _STATE['config']
 
 
 def set_config(name: str):
@@ -40,6 +43,15 @@ def set_config(name: str):
         raise ValueError(f'Unknown configuration "{name}". Available: {list(_CONFIGURATIONS.keys())}')
 
     _STATE['config'] = _CONFIGURATIONS[name]
+    _set_mpl_defaults()
+
+
+def overwrite_config_key(path: str, value: Any):
+    node = get()
+    keys = path.split('/')
+    for key in keys[:-1]:
+        node = node[key]
+    node[keys[-1]] = value
     _set_mpl_defaults()
 
 

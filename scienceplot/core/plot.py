@@ -18,35 +18,54 @@ class Plot:
 
     def _left_width(self) -> float:
         if self._settings.get('leftInfo', 'on') == 'on':
-            return config.get_current()['elements']['leftInfo']
+            return config.get()['elements']['leftInfo']
         else:
-            return config.get_current()['elements']['default']
+            return config.get()['elements']['default']
 
     def _ax_width(self) -> float:
-        return self._settings.get('axWidth', config.get_current()['elements']['default'])
+        return self._settings.get('axWidth', config.get()['elements']['default'])
 
     def _right_width(self) -> float:
-        return config.get_current()['elements']['default']
+        return config.get()['elements']['default']
 
     def width(self) -> float:
         return self._left_width() + self._ax_width() + self._right_width()
 
+    def width_details(self) -> str:
+        return f'  left: {self._left_width():.2f}\n  ax: {self._ax_width():.2f}\n  right: {self._right_width():.2f}\n'
+
     def _bot_height(self) -> float:
         if self._settings.get('botInfo', 'on') == 'on':
-            return config.get_current()['elements']['botInfo']
+            return config.get()['elements']['botInfo']
         else:
-            return config.get_current()['elements']['default']
+            return config.get()['elements']['default']
 
     def _ax_height(self) -> float:
         return self._settings.get('aspectRatio', 1.0) * self._ax_width()
 
     def _top_height(self) -> float:
-        return config.get_current()['elements']['default']
+        return config.get()['elements']['default']
 
     def height(self) -> float:
         return self._bot_height() + self._ax_height() + self._top_height()
 
-    def generate_axes(self, fig: Figure, left: float, bot: float): ...
+    def generate_axes(self, fig: Figure, left: float, bot: float):
+        figWidth, figHeight = fig.get_size_inches()
+
+        self.ax = fig.add_axes((
+            (left + self._left_width())/figWidth,
+            (bot + self._bot_height())/figHeight,
+            (self._settings['axWidth'])/figWidth,
+            (self._settings['aspectRatio']*self._settings['axWidth'])/figHeight
+        ))
+
+
+class Line(Plot):
+    def _top_height(self) -> float:
+        if self._settings.get('topInfo', 'on') == 'on':
+            return config.get()['elements']['topInfo']
+        else:
+            return config.get()['elements']['default']
 
 
 class Image(Plot):
@@ -58,7 +77,7 @@ class Image(Plot):
         self.cax = None
 
     def _right_width(self) -> float:
-        _config = config.get_current()
+        _config = config.get()
         if self._settings.get('cbar', 'on') == 'on':
             return (
                 _config['elements']['cbarGap']
@@ -66,10 +85,10 @@ class Image(Plot):
                 + _config['elements']['cbarRight']
             )
         else:
-            return config.get_current()['elements']['default']
+            return config.get()['elements']['default']
 
     def generate_axes(self, fig: Figure, left: float, bot: float):
-        _config = config.get_current()
+        _config = config.get()
         figWidth, figHeight = fig.get_size_inches()
 
         self.ax = fig.add_axes((
@@ -79,7 +98,7 @@ class Image(Plot):
             (self._settings['aspectRatio']*self._settings['axWidth'])/figHeight
         ))
 
-        if self._settings.get('cbar', 'off') == 'on':
+        if self._settings.get('cbar', 'on') == 'on':
             self.cax = fig.add_axes((
                 (left + self._left_width() + self._settings['axWidth'] + _config['elements']['cbarGap'])/figWidth,
                 (bot + self._bot_height())/figHeight,
@@ -89,7 +108,8 @@ class Image(Plot):
 
 
 _PLOTS: dict[str, Type[Plot]] = {
-    'image': Image
+    'image': Image,
+    'line': Line
 }
 
 

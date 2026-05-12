@@ -66,8 +66,10 @@ def _create_diverging_cmap(
     )
 
 
-CMAPS = {
-    'sequential_pos': matplotlib.cm.get_cmap('OrRd'),
-    'sequential_neg': matplotlib.cm.get_cmap('Blues_r'),
+CMAPS: dict[str, matplotlib.colors.Colormap] = {
+    'red': matplotlib.cm.get_cmap('OrRd'),
+    'red_r': matplotlib.cm.get_cmap('OrRd_r'),
+    'blue': matplotlib.cm.get_cmap('Blues'),
+    'blue_r': matplotlib.cm.get_cmap('Blues_r'),
     'diverging': _create_diverging_cmap()
 }
