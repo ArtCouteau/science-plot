@@ -32,7 +32,7 @@ class Plot:
         return self._left_width() + self._ax_width() + self._right_width()
 
     def width_details(self) -> str:
-        return f'left: {self._left_width():.2f}\nax: {self._ax_width():.2f}\nright: {self._right_width():.2f}\n'
+        return f'  left: {self._left_width():.2f}\n  ax: {self._ax_width():.2f}\n  right: {self._right_width():.2f}\n'
 
     def _bot_height(self) -> float:
         if self._settings.get('botInfo', 'on') == 'on':
@@ -82,7 +82,7 @@ class Image(Plot):
             (self._settings['aspectRatio']*self._settings['axWidth'])/figHeight
         ))
 
-        if self._settings.get('cbar', 'off') == 'on':
+        if self._settings.get('cbar', 'on') == 'on':
             self.cax = fig.add_axes((
                 (left + self._left_width() + self._settings['axWidth'] + _config['elements']['cbarGap'])/figWidth,
                 (bot + self._bot_height())/figHeight,

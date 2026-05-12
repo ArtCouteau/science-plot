@@ -47,7 +47,7 @@ class Canvas:
             _marginWidth = figWidth - row.width()
             _marginHeight = _config['margin']['vertical']
 
-            _x = _marginWidth
+            _x = _marginWidth / 2
             _y = _marginHeight
             for plot in row.plots():
                 plot.generate_axes(self._fig, _x, _y)
