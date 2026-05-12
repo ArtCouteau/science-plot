@@ -1,5 +1,6 @@
 import h5py  # type: ignore
 import os
+import numpy as np
 import torch
 import pandas
 
