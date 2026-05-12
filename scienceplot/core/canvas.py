@@ -28,7 +28,7 @@ class Canvas:
         if len(self._rows) == 0:
             raise ValueError(f'Expected at least one row before canvas generation.')
 
-        _config = config.get_current()
+        _config = config.get()
 
         figWidth = _config['textWidth']
         figHeight = (
@@ -56,12 +56,12 @@ class Canvas:
             _y += row.height() + _config['spacing']['vertical']
 
     def width_details(self) -> str:
-        _config = config.get_current()
+        _config = config.get()
         parts: list[str] = []
         for i, row in enumerate(self._rows):
             margin = (_config['textWidth'] - row.width()) / 2
             body = '\n'.join('  ' + line for line in row.width_details().splitlines())
-            parts.append(f'Row {i + 1}:\n  margin: {margin:.2f}\n{body}\n  margin: {margin:.2f}')
+            parts.append(f'row {i + 1}:\n  margin: {margin:.2f}\n{body}\n  margin: {margin:.2f}')
         return '\n\n'.join(parts)
 
     def close(self):
@@ -92,11 +92,11 @@ class Row:
     def width(self) -> float:
         return (
             sum(p.width() for p in self._plots)
-            + config.get_current()['spacing']['horizontal'] * (len(self._plots) - 1)
+            + config.get()['spacing']['horizontal'] * (len(self._plots) - 1)
         )
 
     def width_details(self) -> str:
-        spacing = config.get_current()['spacing']['horizontal']
+        spacing = config.get()['spacing']['horizontal']
         return f'spacing: {spacing:.2f}\n'.join(p.width_details() for p in self._plots)
 
     def height(self) -> float:

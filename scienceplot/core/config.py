@@ -31,8 +31,11 @@ _CONFIGURATIONS: dict[str, dict[str, Any]] = {
 }
 
 
-def get_current() -> dict[str, Any]:
-    return _STATE['config']
+def get() -> dict[str, Any]:
+    if not _STATE['config']:
+        raise RuntimeError('No config loaded; call set_config() first.')
+    else:
+        return _STATE['config']
 
 
 def set_config(name: str):
@@ -40,6 +43,15 @@ def set_config(name: str):
         raise ValueError(f'Unknown configuration "{name}". Available: {list(_CONFIGURATIONS.keys())}')
 
     _STATE['config'] = _CONFIGURATIONS[name]
+    _set_mpl_defaults()
+
+
+def overwrite_config_key(path: str, value: Any):
+    node = get()
+    keys = path.split('/')
+    for key in keys[:-1]:
+        node = node[key]
+    node[keys[-1]] = value
     _set_mpl_defaults()
 
 
