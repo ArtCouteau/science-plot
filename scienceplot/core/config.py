@@ -20,7 +20,7 @@ _CONFIGURATIONS: dict[str, dict[str, Any]] = {
         'margin': {'vertical': 0.05},
         'elements': {
             'leftInfo':  0.55,
-            'botInfo':   0.50,
+            'botInfo':   0.40,
             'topInfo':   0.20,
             'cbarGap':   0.05,
             'cbarWidth': 0.05,
