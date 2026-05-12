@@ -48,12 +48,11 @@ class Canvas:
             for i, p in enumerate([p for row in self._rows for p in row.plots()])
         }
 
+        _y = _config['margin']['vertical']
         for row in reversed(self._rows):
             _marginWidth = figWidth - row.width()
-            _marginHeight = _config['margin']['vertical']
 
             _x = _marginWidth / 2
-            _y = _marginHeight
             for plot in row.plots():
                 plot.generate_axes(self._fig, _x, _y)
                 label = subplotLabels[id(plot)]
