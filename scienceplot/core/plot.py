@@ -31,6 +31,9 @@ class Plot:
     def width(self) -> float:
         return self._left_width() + self._ax_width() + self._right_width()
 
+    def width_details(self) -> str:
+        return f'left: {self._left_width():.2f}\nax: {self._ax_width():.2f}\nright: {self._right_width():.2f}\n'
+
     def _bot_height(self) -> float:
         if self._settings.get('botInfo', 'on') == 'on':
             return config.get_current()['elements']['botInfo']

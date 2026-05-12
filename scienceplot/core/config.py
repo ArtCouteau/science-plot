@@ -9,7 +9,7 @@ _STATE: dict[str, dict[str, Any]] = {'config': {}}
 
 _CONFIGURATIONS: dict[str, dict[str, Any]] = {
     'JFM': {
-        'textwidth': 5.34,
+        'textWidth': 5.34,
         'font': {
             'family': 'serif',
             'serif': 'Times New Roman',
