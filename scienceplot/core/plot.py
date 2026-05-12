@@ -49,7 +49,15 @@ class Plot:
     def height(self) -> float:
         return self._bot_height() + self._ax_height() + self._top_height()
 
-    def generate_axes(self, fig: Figure, left: float, bot: float): ...
+    def generate_axes(self, fig: Figure, left: float, bot: float):
+        figWidth, figHeight = fig.get_size_inches()
+
+        self.ax = fig.add_axes((
+            (left + self._left_width())/figWidth,
+            (bot + self._bot_height())/figHeight,
+            (self._settings['axWidth'])/figWidth,
+            (self._settings['aspectRatio']*self._settings['axWidth'])/figHeight
+        ))
 
 
 class Line(Plot):
