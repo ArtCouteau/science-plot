@@ -52,6 +52,14 @@ class Plot:
     def generate_axes(self, fig: Figure, left: float, bot: float): ...
 
 
+class Line(Plot):
+    def _top_height(self) -> float:
+        if self._settings.get('topInfo', 'on') == 'on':
+            return config.get()['elements']['topInfo']
+        else:
+            return config.get()['elements']['default']
+
+
 class Image(Plot):
     cax: Axes | None
     cbar: Colorbar
@@ -92,7 +100,8 @@ class Image(Plot):
 
 
 _PLOTS: dict[str, Type[Plot]] = {
-    'image': Image
+    'image': Image,
+    'line': Line
 }
 
 
