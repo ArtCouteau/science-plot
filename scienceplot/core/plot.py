@@ -1,16 +1,18 @@
 from __future__ import annotations
 
-from typing import Any, Type
+from typing import Any, Literal, Type
 
 from matplotlib.axes import Axes
 from matplotlib.colorbar import Colorbar
 from matplotlib.figure import Figure
+from matplotlib.text import Text
 
 from scienceplot.core import config
 
 
 class Plot:
     ax: Axes
+    label: Text
     _settings: dict[str, Any]
 
     def __init__(self, settings: dict[str, Any]):
@@ -48,6 +50,20 @@ class Plot:
 
     def height(self) -> float:
         return self._bot_height() + self._ax_height() + self._top_height()
+
+    def add_label(self, text: Text):
+        self.label = text
+
+    def set_label_position(
+            self,
+            x: float,
+            y: float,
+            horizontalAlignment: Literal['left', 'center', 'right'] = 'left',
+            verticalAlignment: Literal['bottom', 'baseline', 'center', 'center_baseline', 'top'] = 'top'
+    ):
+        self.label.set_position((x, y))
+        self.label.set_horizontalalignment(horizontalAlignment)
+        self.label.set_verticalalignment(verticalAlignment)
 
     def generate_axes(self, fig: Figure, left: float, bot: float):
         figWidth, figHeight = fig.get_size_inches()
