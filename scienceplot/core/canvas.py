@@ -56,16 +56,17 @@ class Canvas:
             for plot in row.plots():
                 plot.generate_axes(self._fig, _x, _y)
                 label = subplotLabels[id(plot)]
-                plot.add_label(
-                    plot.ax.text(
-                        0.03, 0.96, f'$({label})$',
-                        transform=plot.ax.transAxes,
-                        fontsize=_config['font']['size']['tick'],
-                        verticalalignment='top',
-                        horizontalalignment='left',
-                        bbox=dict(facecolor='white', edgecolor='none', pad=0.5, alpha=0.85),
+                if not len(subplotLabels.keys()) == 1:
+                    plot.add_label(
+                        plot.ax.text(
+                            0.03, 0.96, f'$({label})$',
+                            transform=plot.ax.transAxes,
+                            fontsize=_config['font']['size']['tick'],
+                            verticalalignment='top',
+                            horizontalalignment='left',
+                            bbox=dict(facecolor='white', edgecolor='none', pad=0.5, alpha=0.85),
+                        )
                     )
-                )
                 _x += plot.width() + _config['spacing']['horizontal']
 
             _y += row.height() + _config['spacing']['vertical']
