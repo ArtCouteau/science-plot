@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import os
 from typing import Any, TypeVar
 
@@ -13,22 +14,22 @@ P = TypeVar('P', bound=plot.Plot)
 
 class Canvas:
     _fig: Figure
-    _config: dict[str, Any]
     _rows: list[Row]
+    config: dict[str, Any]
 
     def __init__(self):
         self._rows = []
-        self._config = config.get()
+        self.config = copy.deepcopy(config.get())
 
     def overwrite_config_key(self, path: str, value: Any):
-        node = self._config
+        node = self.config
         keys = path.split('/')
         for key in keys[:-1]:
             node = node[key]
         node[keys[-1]] = value
 
     def add_row(self, specs: list[dict[str, Any]]):
-        self._rows.append(Row(specs))
+        self._rows.append(Row(specs, self))
 
     def plot(self, row: int, col: int, asType: type[P]) -> P:
         return self._rows[row].plot(col, asType)
@@ -37,13 +38,11 @@ class Canvas:
         if len(self._rows) == 0:
             raise ValueError(f'Expected at least one row before canvas generation.')
 
-        _config = config.get()
-
-        figWidth = _config['textWidth']
+        figWidth = self.config['textWidth']
         figHeight = (
-            2*_config['margin']['vertical']
+            2*self.config['margin']['vertical']
             + sum(row.height() for row in self._rows)
-            + _config['spacing']['vertical'] * (len(self._rows) - 1)
+            + self.config['spacing']['vertical'] * (len(self._rows) - 1)
         )
 
         for i, row in enumerate(self._rows):
@@ -57,7 +56,7 @@ class Canvas:
             for i, p in enumerate([p for row in self._rows for p in row.plots()])
         }
 
-        _y = _config['margin']['vertical']
+        _y = self.config['margin']['vertical']
         for row in reversed(self._rows):
             _marginWidth = figWidth - row.width()
 
@@ -70,21 +69,20 @@ class Canvas:
                         plot.ax.text(
                             0.03, 0.96, f'$({label})$',
                             transform=plot.ax.transAxes,
-                            fontsize=_config['font']['size']['tick'],
+                            fontsize=self.config['font']['size']['tick'],
                             verticalalignment='top',
                             horizontalalignment='left',
                             bbox=dict(facecolor='white', edgecolor='none', pad=0.5, alpha=0.85),
                         )
                     )
-                _x += plot.width() + _config['spacing']['horizontal']
+                _x += plot.width() + self.config['spacing']['horizontal']
 
-            _y += row.height() + _config['spacing']['vertical']
+            _y += row.height() + self.config['spacing']['vertical']
 
     def width_details(self) -> str:
-        _config = config.get()
         parts: list[str] = []
         for i, row in enumerate(self._rows):
-            margin = (_config['textWidth'] - row.width()) / 2
+            margin = (self.config['textWidth'] - row.width()) / 2
             body = '\n'.join('  ' + line for line in row.width_details().splitlines())
             parts.append(f'row {i + 1}:\n  margin: {margin:.2f}\n{body}\n  margin: {margin:.2f}')
         return '\n\n'.join(parts)
@@ -102,9 +100,11 @@ class Canvas:
 
 class Row:
     _plots: list[plot.Plot]
+    _config: dict[str, Any]
 
-    def __init__(self, specs: list[dict[str, Any]]):
-        self._plots = [plot.get(spec) for spec in specs]
+    def __init__(self, specs: list[dict[str, Any]], canvas: Canvas):
+        self._config = canvas.config
+        self._plots = [plot.get(spec, self) for spec in specs]
 
     def plot(self, col: int, asType: type[P]) -> P:
         _plot = self._plots[col]
@@ -117,11 +117,11 @@ class Row:
     def width(self) -> float:
         return (
             sum(p.width() for p in self._plots)
-            + config.get()['spacing']['horizontal'] * (len(self._plots) - 1)
+            + self._config['spacing']['horizontal'] * (len(self._plots) - 1)
         )
 
     def width_details(self) -> str:
-        spacing = config.get()['spacing']['horizontal']
+        spacing = self._config['spacing']['horizontal']
         return f'spacing: {spacing:.2f}\n'.join(p.width_details() for p in self._plots)
 
     def height(self) -> float:

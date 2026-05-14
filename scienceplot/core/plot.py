@@ -8,31 +8,33 @@ from matplotlib.colorbar import Colorbar
 from matplotlib.figure import Figure
 from matplotlib.text import Text
 
-from scienceplot.core import config
+from scienceplot.core import canvas
 
 
 class Plot:
     ax: Axes
     label: Text
+    _config: dict[str, Any]
     _settings: dict[str, Any]
 
-    def __init__(self, settings: dict[str, Any]):
+    def __init__(self, settings: dict[str, Any], row: canvas.Row):
         self._settings = settings
+        self._config = row._config
 
     def _left_width(self) -> float:
         if self._settings.get('leftInfo', 'on') == 'on':
-            return config.get()['elements']['leftInfo']
+            return self._config['elements']['leftInfo']
         else:
-            return config.get()['elements']['default']
+            return self._config['elements']['default']
 
     def _ax_width(self) -> float:
-        return self._settings.get('axWidth', config.get()['elements']['default'])
+        return self._settings.get('axWidth', self._config['elements']['default'])
 
     def _right_width(self) -> float:
         if self._settings.get('rightInfo', 'on') == 'on':
-            return config.get()['elements']['rightInfo']
+            return self._config['elements']['rightInfo']
         else:
-            return config.get()['elements']['default']
+            return self._config['elements']['default']
 
     def width(self) -> float:
         return self._left_width() + self._ax_width() + self._right_width()
@@ -42,18 +44,18 @@ class Plot:
 
     def _bot_height(self) -> float:
         if self._settings.get('botInfo', 'on') == 'on':
-            return config.get()['elements']['botInfo']
+            return self._config['elements']['botInfo']
         else:
-            return config.get()['elements']['default']
+            return self._config['elements']['default']
 
     def _ax_height(self) -> float:
         return self._settings.get('aspectRatio', 1.0) * self._ax_width()
 
     def _top_height(self) -> float:
         if self._settings.get('topInfo', 'on') == 'on':
-            return config.get()['elements']['topInfo']
+            return self._config['elements']['topInfo']
         else:
-            return config.get()['elements']['default']
+            return self._config['elements']['default']
 
     def height(self) -> float:
         return self._bot_height() + self._ax_height() + self._top_height()
@@ -86,31 +88,29 @@ class Plot:
 class Line(Plot):
     def _right_width(self) -> float:
         if self._settings.get('rightInfo', 'off') == 'on':
-            return config.get()['elements']['rightInfo']
+            return self._config['elements']['rightInfo']
         else:
-            return config.get()['elements']['default']
+            return self._config['elements']['default']
 
 
 class Image(Plot):
     cax: Axes
     cbar: Colorbar
 
-    def __init__(self, settings: dict[str, Any]):
-        super().__init__(settings)
+    def __init__(self, settings: dict[str, Any], row: canvas.Row):
+        super().__init__(settings, row)
 
     def _right_width(self) -> float:
-        _config = config.get()
         if self._settings.get('cbar', 'on') == 'on':
             return (
-                _config['elements']['cbarGap']
-                + _config['elements']['cbarWidth']
-                + _config['elements']['cbarRight']
+                self._config['elements']['cbarGap']
+                + self._config['elements']['cbarWidth']
+                + self._config['elements']['cbarRight']
             )
         else:
-            return config.get()['elements']['default']
+            return self._config['elements']['default']
 
     def generate_axes(self, fig: Figure, left: float, bot: float):
-        _config = config.get()
         figWidth, figHeight = fig.get_size_inches()
 
         self.ax = fig.add_axes((
@@ -122,9 +122,9 @@ class Image(Plot):
 
         if self._settings.get('cbar', 'on') == 'on':
             self.cax = fig.add_axes((
-                (left + self._left_width() + self._settings['axWidth'] + _config['elements']['cbarGap'])/figWidth,
+                (left + self._left_width() + self._settings['axWidth'] + self._config['elements']['cbarGap'])/figWidth,
                 (bot + self._bot_height())/figHeight,
-                (_config['elements']['cbarWidth'])/figWidth,
+                (self._config['elements']['cbarWidth'])/figWidth,
                 (self._settings['aspectRatio']*self._settings['axWidth'])/figHeight
             ))
 
@@ -141,5 +141,5 @@ _PLOTS: dict[str, Type[Plot]] = {
 }
 
 
-def get(settings: dict[str, Any]) -> Plot:
-    return _PLOTS[settings['type']](settings)
+def get(settings: dict[str, Any], row: canvas.Row) -> Plot:
+    return _PLOTS[settings['type']](settings, row)
