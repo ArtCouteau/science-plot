@@ -3,7 +3,7 @@ from matplotlib.axes import Axes
 from ..utils import colors
 
 
-def add_xtick_at_point(ax: Axes, point: float, markerWidth: float = 1.5, markerSize: float = 4.0):
+def add_marker_at_point(ax: Axes, point: float, markerWidth: float = 1.5, markerSize: float = 4.0):
     _xticks = ax.get_xticks().tolist()
     if point > int(_xticks[-1]/1.2):
         print(f'WARNING: point {point} is out of the x-axis range. Not adding xtick.')
