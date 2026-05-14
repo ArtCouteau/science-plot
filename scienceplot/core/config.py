@@ -8,6 +8,27 @@ mpl.set_loglevel('error')
 _STATE: dict[str, dict[str, Any]] = {'config': {}}
 
 _CONFIGURATIONS: dict[str, dict[str, Any]] = {
+    'arxiv': {
+        'textWidth': 6.50,
+        'font': {
+            'family': 'serif',
+            'serif': 'Computer Modern',
+            'size': {'label': 10, 'tick': 9, 'legend': 9},
+        },
+        'line': {'width': 1.2},
+        'spacing': {'horizontal': 0.20, 'vertical': 0.20},
+        'margin': {'vertical': 0.05},
+        'elements': {
+            'leftInfo':   0.55,
+            'rightInfo':  0.30,
+            'botInfo':    0.40,
+            'topInfo':    0.20,
+            'cbarGap':    0.05,
+            'cbarWidth':  0.05,
+            'cbarRight':  0.70,
+            'default':    0.05,
+        },
+    },
     'JFM': {
         'textWidth': 5.34,
         'font': {
