@@ -13,10 +13,19 @@ P = TypeVar('P', bound=plot.Plot)
 
 class Canvas:
     _fig: Figure
+    _config: dict[str, Any]
     _rows: list[Row]
 
     def __init__(self):
         self._rows = []
+        self._config = config.get()
+
+    def overwrite_config_key(self, path: str, value: Any):
+        node = self._config
+        keys = path.split('/')
+        for key in keys[:-1]:
+            node = node[key]
+        node[keys[-1]] = value
 
     def add_row(self, specs: list[dict[str, Any]]):
         self._rows.append(Row(specs))

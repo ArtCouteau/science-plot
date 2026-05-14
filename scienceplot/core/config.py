@@ -44,19 +44,10 @@ def set_config(name: str):
         raise ValueError(f'Unknown configuration "{name}". Available: {list(_CONFIGURATIONS.keys())}')
 
     _STATE['config'] = _CONFIGURATIONS[name]
-    _set_mpl_defaults()
+    set_mpl_defaults()
 
 
-def overwrite_config_key(path: str, value: Any):
-    node = get()
-    keys = path.split('/')
-    for key in keys[:-1]:
-        node = node[key]
-    node[keys[-1]] = value
-    _set_mpl_defaults()
-
-
-def _set_mpl_defaults():
+def set_mpl_defaults():
     serif = _STATE['config']['font']['serif']
     preamble = r'\usepackage{xcolor}' + '\n' + r'\usepackage{bm}'
     if serif == 'Times New Roman':
