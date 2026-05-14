@@ -1,5 +1,4 @@
 from matplotlib.colorbar import Colorbar
-import matplotlib.colors
 import matplotlib.ticker
 
 
