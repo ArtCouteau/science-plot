@@ -73,3 +73,7 @@ CMAPS: dict[str, matplotlib.colors.Colormap] = {
     'blue_r': matplotlib.cm.get_cmap('Blues_r'),
     'diverging': _create_diverging_cmap()
 }
+
+
+def cmap_norm(span: float) -> matplotlib.colors.Normalize:
+    return matplotlib.colors.CenteredNorm(vcenter=0.0, halfrange=span)
