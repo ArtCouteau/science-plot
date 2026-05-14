@@ -1,3 +1,3 @@
-from . import plot
+from . import colorbar, plot
 
-__all__ = ['plot']
+__all__ = ['colorbar', 'plot']
