@@ -29,7 +29,10 @@ class Plot:
         return self._settings.get('axWidth', config.get()['elements']['default'])
 
     def _right_width(self) -> float:
-        return config.get()['elements']['default']
+        if self._settings.get('rightInfo', 'on') == 'on':
+            return config.get()['elements']['rightInfo']
+        else:
+            return config.get()['elements']['default']
 
     def width(self) -> float:
         return self._left_width() + self._ax_width() + self._right_width()
@@ -47,7 +50,10 @@ class Plot:
         return self._settings.get('aspectRatio', 1.0) * self._ax_width()
 
     def _top_height(self) -> float:
-        return config.get()['elements']['default']
+        if self._settings.get('topInfo', 'on') == 'on':
+            return config.get()['elements']['topInfo']
+        else:
+            return config.get()['elements']['default']
 
     def height(self) -> float:
         return self._bot_height() + self._ax_height() + self._top_height()
@@ -78,9 +84,9 @@ class Plot:
 
 
 class Line(Plot):
-    def _top_height(self) -> float:
-        if self._settings.get('topInfo', 'on') == 'on':
-            return config.get()['elements']['topInfo']
+    def _right_width(self) -> float:
+        if self._settings.get('rightInfo', 'off') == 'on':
+            return config.get()['elements']['rightInfo']
         else:
             return config.get()['elements']['default']
 
