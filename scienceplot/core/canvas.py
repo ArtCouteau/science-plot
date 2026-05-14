@@ -79,13 +79,13 @@ class Canvas:
 
             _y += row.height() + self.config['spacing']['vertical']
 
-    def width_details(self) -> str:
+    def print_details(self):
         parts: list[str] = []
         for i, row in enumerate(self._rows):
             margin = (self.config['textWidth'] - row.width()) / 2
             body = '\n'.join('  ' + line for line in row.width_details().splitlines())
             parts.append(f'row {i + 1}:\n  margin: {margin:.2f}\n{body}\n  margin: {margin:.2f}')
-        return '\n\n'.join(parts)
+        print('\n\n'.join(parts))
 
     def close(self):
         matplotlib.pyplot.close(self._fig)
