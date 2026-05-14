@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any, Literal, Type
 
 from matplotlib.axes import Axes
+from matplotlib.cm import ScalarMappable
 from matplotlib.colorbar import Colorbar
 from matplotlib.figure import Figure
 from matplotlib.text import Text
@@ -85,12 +86,11 @@ class Line(Plot):
 
 
 class Image(Plot):
-    cax: Axes | None
+    cax: Axes
     cbar: Colorbar
 
     def __init__(self, settings: dict[str, Any]):
         super().__init__(settings)
-        self.cax = None
 
     def _right_width(self) -> float:
         _config = config.get()
@@ -121,6 +121,12 @@ class Image(Plot):
                 (_config['elements']['cbarWidth'])/figWidth,
                 (self._settings['aspectRatio']*self._settings['axWidth'])/figHeight
             ))
+
+    def generate_colorbar(self):
+        mappables = [c for c in self.ax.get_children() if isinstance(c, ScalarMappable)]
+        if not mappables:
+            raise ValueError('No mappable data found in ax to create a colorbar')
+        self.cbar = Colorbar(self.cax, mappables[-1])
 
 
 _PLOTS: dict[str, Type[Plot]] = {
