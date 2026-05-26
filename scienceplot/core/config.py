@@ -9,7 +9,7 @@ _STATE: dict[str, dict[str, Any]] = {'config': {}}
 
 _CONFIGURATIONS: dict[str, dict[str, Any]] = {
     'arxiv': {
-        'textWidth': 6.50,
+        'textWidth': 7.46,
         'font': {
             'family': 'serif',
             'serif': 'Computer Modern',
