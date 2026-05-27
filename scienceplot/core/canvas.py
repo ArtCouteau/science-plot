@@ -34,7 +34,7 @@ class Canvas:
     def plot(self, row: int, col: int, asType: type[P]) -> P:
         return self._rows[row].plot(col, asType)
 
-    def generate(self):
+    def generate_axes(self):
         if len(self._rows) == 0:
             raise ValueError(f'Expected at least one row before canvas generation.')
 
