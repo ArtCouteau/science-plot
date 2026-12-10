@@ -82,7 +82,10 @@ THESIS = dataclasses.replace(
 )
 """The thesis: text width and font face known, the rest copied from arxiv."""
 
-_CONFIGURATIONS = {"arxiv": ARXIV, "jfm": JFM, "thesis": THESIS}
+README = dataclasses.replace(ARXIV, text_width=8.0)
+"""A README: about the width of GitHub's README column, the rest copied from arxiv."""
+
+_CONFIGURATIONS = {"arxiv": ARXIV, "jfm": JFM, "thesis": THESIS, "readme": README}
 
 
 @dataclasses.dataclass

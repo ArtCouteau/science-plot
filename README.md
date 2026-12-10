@@ -34,4 +34,4 @@ fig.save("figures/flux")
 
 Every Figure takes Rows, a single Row included, stacked top to bottom in the order given. Each Row spans the Figure's full width and has its own aspect (axes height over axes width, default 1.0), so axes sizes differ from one Row to the next and columns don't line up across Rows. Panel labels (a), (b), ... run Row by Row from the top, left to right within a Row.
 
-Configurations are `arxiv`, `jfm` and `thesis`. Without an argument, `add_colorbar()` uses the last field (image, mesh or filled contour) drawn on the Panel's axes. `ImagePanel(colorbar=False)` reserves no colorbar.
+Configurations are `arxiv`, `jfm`, `thesis` and `readme`. `readme` sizes a self-standing Figure to GitHub's README column; save it with `set_save_format("svg")` so it stays sharp at any zoom. Without an argument, `add_colorbar()` uses the last field (image, mesh or filled contour) drawn on the Panel's axes. `ImagePanel(colorbar=False)` reserves no colorbar.
