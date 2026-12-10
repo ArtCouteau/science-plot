@@ -24,6 +24,7 @@ a, b, c = sp.LinePanel(), sp.LinePanel(left=False), sp.ImagePanel()
 fig = sp.Figure([sp.Row([a, b], aspect=0.5), sp.Row([c])], width=1.0)
 a.ax.plot(x, np.sin(6 * x))
 b.ax.plot(x, np.cos(6 * x))
+b.ax.tick_params(labelleft=False)
 c.ax.pcolormesh(
     x, x, field, cmap=sp.colors.CMAPS["diverging"], norm=sp.colors.cmap_norm(1.0)
 )
