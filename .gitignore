@@ -4,3 +4,9 @@
 
 # ignore environment files
 *.env
+# ignore the virtual environment
+.venv/
+
+# ignore local Claude settings
+.claude/*
+!.claude/settings.json
