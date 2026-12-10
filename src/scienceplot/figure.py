@@ -8,8 +8,6 @@ import matplotlib.figure
 from scienceplot.configuration import active_configuration, save_format
 from scienceplot.panel import Panel
 
-_LETTERS = 26
-
 
 class Figure:
     """A single row of Panels whose axes share one width and one height."""
@@ -23,14 +21,6 @@ class Figure:
     ) -> None:
         if not panels:
             raise ValueError("A Figure needs at least one Panel.")
-        if len({id(panel) for panel in panels}) != len(panels):
-            raise ValueError("A Figure cannot hold the same Panel twice.")
-        if any(panel.placed for panel in panels):
-            raise ValueError("A Panel already belongs to another Figure.")
-        if labels and len(panels) > _LETTERS:
-            raise ValueError(
-                f"Panel labels run from a to z: {len(panels)} Panels exceed {_LETTERS}."
-            )
         if width <= 0:
             raise ValueError(f"The width must be positive, got {width}.")
         if aspect <= 0:

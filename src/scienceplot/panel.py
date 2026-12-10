@@ -33,11 +33,6 @@ class Panel(abc.ABC):
         return self._ax
 
     @property
-    def placed(self) -> bool:
-        """Whether a Figure has already created the Panel's axes."""
-        return self._ax is not None
-
-    @property
     def label(self) -> Text | None:
         """The Panel label, if the Figure gave one."""
         return self._label
@@ -76,8 +71,6 @@ class Panel(abc.ABC):
         axes_height: float,
     ) -> None:
         """Create the axes with its lower-left corner at (x, y), in inches."""
-        if self.placed:
-            raise RuntimeError("The Panel already belongs to a Figure.")
         figure_width, figure_height = figure.get_size_inches()
         self._ax = figure.add_axes(
             (
