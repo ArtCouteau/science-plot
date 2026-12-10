@@ -4,3 +4,5 @@
 
 # ignore environment files
 *.env
+# ignore the virtual environment
+.venv/
