@@ -4,6 +4,8 @@ import abc
 from typing import Literal, override
 
 from matplotlib.axes import Axes
+from matplotlib.cm import ScalarMappable
+from matplotlib.colorbar import Colorbar
 from matplotlib.figure import Figure
 from matplotlib.text import Text
 
@@ -125,3 +127,84 @@ class LinePanel(Panel):
         if self._right:
             return configuration.right_margin
         return configuration.reduced_margin
+
+
+class ImagePanel(Panel):
+    """An Image panel: a Panel for a field in color, with a colorbar on its right."""
+
+    def __init__(
+        self,
+        left: bool = True,
+        bottom: bool = True,
+        top: bool = True,
+        colorbar: bool = True,
+    ) -> None:
+        super().__init__(left=left, bottom=bottom, top=top)
+        self._colorbar = colorbar
+        self._cax: Axes | None = None
+        self._cbar: Colorbar | None = None
+
+    @property
+    def cax(self) -> Axes:
+        """The colorbar axes, beside the axes, created when the Figure is built."""
+        if not self._colorbar:
+            raise RuntimeError("The Panel reserved no colorbar.")
+        if self._cax is None:
+            raise RuntimeError(
+                "The Panel has no colorbar axes until its Figure is built."
+            )
+        return self._cax
+
+    @property
+    def cbar(self) -> Colorbar | None:
+        """The colorbar, once add_colorbar has built it."""
+        return self._cbar
+
+    @override
+    def right_margin(self) -> float:
+        configuration = active_configuration()
+        if self._colorbar:
+            return (
+                configuration.colorbar_gap
+                + configuration.colorbar_width
+                + configuration.colorbar_right_margin
+            )
+        return configuration.reduced_margin
+
+    @override
+    def place(
+        self,
+        figure: Figure,
+        x: float,
+        y: float,
+        axes_width: float,
+        axes_height: float,
+    ) -> None:
+        super().place(figure, x, y, axes_width, axes_height)
+        if not self._colorbar:
+            return
+        configuration = active_configuration()
+        figure_width, figure_height = figure.get_size_inches()
+        self._cax = figure.add_axes(
+            (
+                (x + axes_width + configuration.colorbar_gap) / figure_width,
+                y / figure_height,
+                configuration.colorbar_width / figure_width,
+                axes_height / figure_height,
+            )
+        )
+
+    def add_colorbar(self, mappable: ScalarMappable | None = None) -> Colorbar:
+        """Build the colorbar on cax from the mappable, or the last one drawn on ax."""
+        cax = self.cax
+        if mappable is None:
+            drawn = [
+                child
+                for child in self.ax.get_children()
+                if isinstance(child, ScalarMappable)
+            ]
+            if not drawn:
+                raise ValueError("The axes hold no mappable to build a colorbar from.")
+            mappable = drawn[-1]
+        self._cbar = self.ax.figure.colorbar(mappable, cax=cax)
+        return self._cbar
