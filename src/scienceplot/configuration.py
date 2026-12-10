@@ -19,6 +19,7 @@ class Configuration:
     preamble: str
     line_width: float
     horizontal_spacing: float
+    vertical_spacing: float
     vertical_margin: float
     left_margin: float
     right_margin: float
@@ -42,6 +43,7 @@ ARXIV = Configuration(
     preamble="",
     line_width=1.2,
     horizontal_spacing=0.20,
+    vertical_spacing=0.20,
     vertical_margin=0.05,
     left_margin=0.55,
     right_margin=0.30,
@@ -63,6 +65,7 @@ JFM = Configuration(
     preamble="\\usepackage{newtxtext}\n\\usepackage{newtxmath}",
     line_width=1.2,
     horizontal_spacing=0.20,
+    vertical_spacing=0.20,
     vertical_margin=0.05,
     left_margin=0.55,
     right_margin=0.30,

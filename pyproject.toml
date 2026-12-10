@@ -1,7 +1,7 @@
 [project]
 name = "scienceplot"
 version = "0.1.0.dev0"
-description = "Single-row Figures sized to the active Configuration of a target document."
+description = "Figures of Rows of Panels sized to the active Configuration of a target document."
 requires-python = ">=3.13"
 license-files = ["LICENSE"]
 dependencies = ["matplotlib>=3.10", "numpy"]
