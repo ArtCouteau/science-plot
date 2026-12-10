@@ -30,4 +30,4 @@ b.add_colorbar(mesh)
 fig.save("figures/flux")
 ```
 
-Configurations are `arxiv`, `jfm` and `thesis`. Without an argument, `add_colorbar()` uses the last mappable drawn on the Panel's axes. `ImagePanel(colorbar=False)` reserves no colorbar.
+Configurations are `arxiv`, `jfm` and `thesis`. Without an argument, `add_colorbar()` uses the last field (image, mesh or filled contour) drawn on the Panel's axes. `ImagePanel(colorbar=False)` reserves no colorbar.

@@ -5,8 +5,11 @@ from typing import Literal, override
 
 from matplotlib.axes import Axes
 from matplotlib.cm import ScalarMappable
+from matplotlib.collections import QuadMesh
 from matplotlib.colorbar import Colorbar
+from matplotlib.contour import ContourSet
 from matplotlib.figure import Figure
+from matplotlib.image import AxesImage
 from matplotlib.text import Text
 
 from scienceplot.configuration import active_configuration
@@ -28,6 +31,11 @@ class Panel(abc.ABC):
         if self._ax is None:
             raise RuntimeError("The Panel has no axes until its Figure is built.")
         return self._ax
+
+    @property
+    def placed(self) -> bool:
+        """Whether a Figure has already created the Panel's axes."""
+        return self._ax is not None
 
     @property
     def label(self) -> Text | None:
@@ -68,6 +76,8 @@ class Panel(abc.ABC):
         axes_height: float,
     ) -> None:
         """Create the axes with its lower-left corner at (x, y), in inches."""
+        if self.placed:
+            raise RuntimeError("The Panel already belongs to a Figure.")
         figure_width, figure_height = figure.get_size_inches()
         self._ax = figure.add_axes(
             (
@@ -195,16 +205,17 @@ class ImagePanel(Panel):
         )
 
     def add_colorbar(self, mappable: ScalarMappable | None = None) -> Colorbar:
-        """Build the colorbar on cax from the mappable, or the last one drawn on ax."""
+        """Build the colorbar on cax from the mappable, or the last field on ax."""
         cax = self.cax
         if mappable is None:
             drawn = [
                 child
                 for child in self.ax.get_children()
-                if isinstance(child, ScalarMappable)
+                if isinstance(child, AxesImage | QuadMesh)
+                or (isinstance(child, ContourSet) and child.filled)
             ]
             if not drawn:
-                raise ValueError("The axes hold no mappable to build a colorbar from.")
+                raise ValueError("The axes hold no field to build a colorbar from.")
             mappable = drawn[-1]
         self._cbar = self.ax.figure.colorbar(mappable, cax=cax)
         return self._cbar
