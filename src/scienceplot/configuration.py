@@ -85,7 +85,16 @@ THESIS = dataclasses.replace(
 README = dataclasses.replace(ARXIV, text_width=8.0)
 """A README: about the width of GitHub's README column, the rest copied from arxiv."""
 
-_CONFIGURATIONS = {"arxiv": ARXIV, "jfm": JFM, "thesis": THESIS, "readme": README}
+REPORT = dataclasses.replace(ARXIV, text_width=17.0 / 2.54)
+"""An internal report: 17 cm wide on A4 with 2 cm margins, the rest from arxiv."""
+
+_CONFIGURATIONS = {
+    "arxiv": ARXIV,
+    "jfm": JFM,
+    "thesis": THESIS,
+    "readme": README,
+    "report": REPORT,
+}
 
 
 @dataclasses.dataclass
