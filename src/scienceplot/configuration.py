@@ -11,6 +11,7 @@ class Configuration:
     """The typesetting of one target document; lengths are in inches."""
 
     text_width: float
+    usetex: bool
     font_family: str
     font_serif: str
     label_size: float
@@ -35,6 +36,7 @@ _SHARED_PREAMBLE = "\\usepackage{xcolor}\n\\usepackage{bm}"
 
 ARXIV = Configuration(
     text_width=7.46,
+    usetex=True,
     font_family="serif",
     font_serif="Computer Modern",
     label_size=10,
@@ -57,6 +59,7 @@ ARXIV = Configuration(
 
 JFM = Configuration(
     text_width=5.34,
+    usetex=True,
     font_family="serif",
     font_serif="Times New Roman",
     label_size=10,
@@ -82,8 +85,8 @@ THESIS = dataclasses.replace(
 )
 """The thesis: text width and font face known, the rest copied from arxiv."""
 
-README = dataclasses.replace(ARXIV, text_width=8.0)
-"""A README: about the width of GitHub's README column, the rest copied from arxiv."""
+MARKDOWN = dataclasses.replace(ARXIV, text_width=8.0, usetex=False, font_serif="cmr10")
+"""A Markdown document: about GitHub's README column, drawn without LaTeX."""
 
 REPORT = dataclasses.replace(ARXIV, text_width=17.0 / 2.54)
 """An internal report: 17 cm wide on A4 with 2 cm margins, the rest from arxiv."""
@@ -92,7 +95,7 @@ _CONFIGURATIONS = {
     "arxiv": ARXIV,
     "jfm": JFM,
     "thesis": THESIS,
-    "readme": README,
+    "markdown": MARKDOWN,
     "report": REPORT,
 }
 
@@ -117,12 +120,12 @@ def set_config(name: str) -> None:
     _STATE.configuration = configuration
     matplotlib.rcParams.update(
         {
-            "text.usetex": True,
+            "text.usetex": configuration.usetex,
             "font.family": configuration.font_family,
             "font.serif": [configuration.font_serif],
-            "text.latex.preamble": "\n".join(
-                filter(None, [_SHARED_PREAMBLE, configuration.preamble])
-            ),
+            "text.latex.preamble": _preamble(configuration),
+            "mathtext.fontset": "dejavusans" if configuration.usetex else "cm",
+            "axes.formatter.use_mathtext": not configuration.usetex,
             "font.size": configuration.label_size,
             "axes.labelsize": configuration.label_size,
             "xtick.labelsize": configuration.tick_size,
@@ -132,6 +135,12 @@ def set_config(name: str) -> None:
             "lines.dash_capstyle": "round",
         }
     )
+
+
+def _preamble(configuration: Configuration) -> str:
+    if not configuration.usetex:
+        return ""
+    return "\n".join(filter(None, [_SHARED_PREAMBLE, configuration.preamble]))
 
 
 def set_save_format(fmt: str) -> None:
