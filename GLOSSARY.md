@@ -1,6 +1,6 @@
 # Glossary
 
-**Configuration**: The typesetting of one target document: its text width, fonts, line width, and the spacing and margins of its figures. A journal is one kind of target; an internal report is another. Exactly one Configuration is active at a time.
+**Configuration**: The typesetting of one target document: its text width, fonts, whether LaTeX typesets its text, line width, and the spacing and margins of its figures. A journal is one kind of target; an internal report is another. Exactly one Configuration is active at a time.
 
 **Home style**: The colors and colormaps shared by every Configuration, so that a figure looks the same whichever document it goes into.
 
